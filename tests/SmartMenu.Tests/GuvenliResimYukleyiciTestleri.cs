@@ -226,4 +226,91 @@ public class GuvenliResimYukleyiciTestleri
         Assert.False(basarili);
         Assert.Contains("geçici olarak kapalı", hata);
     }
+
+    [Fact]
+    public async Task Silme_veritabanindaki_gorseli_kaldirir()
+    {
+        using var db = YeniVeritabani();
+        var silinecek = KayitliGorsel(KafeId);
+        var kalacak = KayitliGorsel(KafeId);
+        db.Gorseller.AddRange(silinecek, kalacak);
+        await db.SaveChangesAsync();
+        var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam());
+
+        await yukleyici.SilAsync($"/gorsel/{silinecek.Id}");
+
+        Assert.Equal(kalacak.Id, Assert.Single(db.Gorseller).Id);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("/gorsel/guid-degil")]
+    public async Task Gecersiz_yolla_silme_hicbir_seye_dokunmaz(string? yol)
+    {
+        using var db = YeniVeritabani();
+        db.Gorseller.Add(KayitliGorsel(KafeId));
+        await db.SaveChangesAsync();
+        var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam());
+
+        await yukleyici.SilAsync(yol);
+
+        Assert.Single(db.Gorseller);
+    }
+
+    [Fact]
+    public async Task Eski_surumden_kalan_disk_gorseli_silinir()
+    {
+        var kok = Directory.CreateTempSubdirectory("smartmenu-test-");
+        try
+        {
+            var wwwroot = Directory.CreateDirectory(Path.Combine(kok.FullName, "wwwroot"));
+            var eskiGorsel = Path.Combine(Directory.CreateDirectory(Path.Combine(wwwroot.FullName, "img")).FullName, "eski.png");
+            File.WriteAllBytes(eskiGorsel, Png);
+            using var db = YeniVeritabani();
+            var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam { WebRootPath = wwwroot.FullName });
+
+            await yukleyici.SilAsync("/img/eski.png");
+
+            Assert.False(File.Exists(eskiGorsel));
+        }
+        finally
+        {
+            kok.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("../gizli.json")]
+    [InlineData("/img/../../gizli.json")]
+    [InlineData("/../wwwroot-kopya/gizli.json")]
+    public async Task Wwwroot_disindaki_dosya_sildirilemez(string yol)
+    {
+        var kok = Directory.CreateTempSubdirectory("smartmenu-test-");
+        try
+        {
+            var wwwroot = Directory.CreateDirectory(Path.Combine(kok.FullName, "wwwroot"));
+            // "wwwroot-kopya" adı "wwwroot" ile başlıyor: kök kontrolü sadece ön eke bakıyor olsaydı bu klasör de silinebilirdi.
+            Directory.CreateDirectory(Path.Combine(kok.FullName, "wwwroot-kopya"));
+            var hedefler = new[]
+            {
+                Path.Combine(kok.FullName, "gizli.json"),
+                Path.Combine(kok.FullName, "wwwroot-kopya", "gizli.json")
+            };
+            foreach (var hedef in hedefler)
+            {
+                File.WriteAllText(hedef, "{}");
+            }
+            using var db = YeniVeritabani();
+            var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam { WebRootPath = wwwroot.FullName });
+
+            await yukleyici.SilAsync(yol);
+
+            Assert.All(hedefler, hedef => Assert.True(File.Exists(hedef)));
+        }
+        finally
+        {
+            kok.Delete(recursive: true);
+        }
+    }
 }
