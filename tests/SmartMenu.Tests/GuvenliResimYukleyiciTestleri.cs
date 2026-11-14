@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using SmartMenu.Data;
+using SmartMenu.Models;
 using SmartMenu.Services;
 
 namespace SmartMenu.Tests;
@@ -35,6 +36,16 @@ public class GuvenliResimYukleyiciTestleri
 
     private static IFormFile Dosya(string ad, byte[] icerik) =>
         new FormFile(new MemoryStream(icerik), 0, icerik.Length, "dosya", ad);
+
+    // Kota hesabı Boyut sütununa bakar; büyük görselleri taklit etmek için gerçek veri yerine sadece Boyut yazılır.
+    private static Gorsel KayitliGorsel(int? cafeId, long boyut = 100) => new()
+    {
+        Id = Guid.NewGuid(),
+        IcerikTipi = "image/png",
+        Veri = Png,
+        Boyut = (int)boyut,
+        CafeId = cafeId
+    };
 
     [Theory]
     [InlineData("logo.png", "image/png")]
@@ -141,5 +152,78 @@ public class GuvenliResimYukleyiciTestleri
 
         Assert.False(basarili);
         Assert.Empty(db.Gorseller);
+    }
+
+    [Fact]
+    public async Task Kafe_gorsel_sayisi_sinirina_ulasinca_yeni_gorsel_reddedilir()
+    {
+        using var db = YeniVeritabani();
+        for (var i = 0; i < GuvenliResimYukleyici.KafeBasinaMaksimumGorsel; i++)
+        {
+            db.Gorseller.Add(KayitliGorsel(KafeId));
+        }
+        await db.SaveChangesAsync();
+        var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam());
+
+        var (basarili, _, hata) = await yukleyici.YukleAsync(Dosya("logo.png", Png), KafeId);
+
+        Assert.False(basarili);
+        Assert.Contains($"En fazla {GuvenliResimYukleyici.KafeBasinaMaksimumGorsel} görsel", hata);
+
+        // Sınır kafe başına: başka bir kafe yükleyebilir.
+        Assert.True((await yukleyici.YukleAsync(Dosya("logo.png", Png), KafeId + 1)).Basarili);
+    }
+
+    [Fact]
+    public async Task Sinirdayken_mevcut_gorseli_degistirmeye_izin_verilir()
+    {
+        using var db = YeniVeritabani();
+        var eskiLogo = KayitliGorsel(KafeId);
+        db.Gorseller.Add(eskiLogo);
+        for (var i = 1; i < GuvenliResimYukleyici.KafeBasinaMaksimumGorsel; i++)
+        {
+            db.Gorseller.Add(KayitliGorsel(KafeId));
+        }
+        await db.SaveChangesAsync();
+        var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam());
+
+        // Yeni logo kaydedilince eskisi silinecek; o yüzden eski logo kotada sayılmaz.
+        var (basarili, _, hata) = await yukleyici.YukleAsync(Dosya("logo.png", Png), KafeId, $"/gorsel/{eskiLogo.Id}");
+
+        Assert.True(basarili, hata);
+    }
+
+    [Fact]
+    public async Task Kafenin_depolama_alani_dolunca_yeni_gorsel_reddedilir()
+    {
+        using var db = YeniVeritabani();
+        db.Gorseller.Add(KayitliGorsel(KafeId, GuvenliResimYukleyici.KafeBasinaMaksimumBayt - 5));
+        await db.SaveChangesAsync();
+        var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam());
+
+        var (basarili, _, hata) = await yukleyici.YukleAsync(Dosya("logo.png", Png), KafeId);
+
+        Assert.False(basarili);
+        Assert.Contains("MB alan doldu", hata);
+        Assert.Single(db.Gorseller);
+    }
+
+    [Fact]
+    public async Task Sistem_genelindeki_sinir_dolunca_hicbir_kafe_yukleyemez()
+    {
+        using var db = YeniVeritabani();
+        // Toplam alan başka kafelerin görselleriyle (her biri kendi kotasının altında) dolmuş.
+        var kafeBasina = GuvenliResimYukleyici.KafeBasinaMaksimumBayt;
+        for (var i = 0; i < GuvenliResimYukleyici.ToplamMaksimumBayt / kafeBasina; i++)
+        {
+            db.Gorseller.Add(KayitliGorsel(100 + i, kafeBasina));
+        }
+        await db.SaveChangesAsync();
+        var yukleyici = new GuvenliResimYukleyici(db, new SahteOrtam());
+
+        var (basarili, _, hata) = await yukleyici.YukleAsync(Dosya("logo.png", Png), KafeId);
+
+        Assert.False(basarili);
+        Assert.Contains("geçici olarak kapalı", hata);
     }
 }
