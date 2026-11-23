@@ -174,4 +174,78 @@ public sealed class HesapTokenServisiTestleri : IDisposable
         Assert.Null(await GecerliKafeAsync(eskiToken));
         Assert.Equal(KafeId, (await GecerliKafeAsync(yeniToken))?.Id);
     }
+
+    // Geçmişte gönderilmiş (artık kullanılmış) bağlantı kayıtları ekler.
+    private async Task GecmisKayitEkleAsync(int adet, int cafeId, EpostaTokenAmaci amac, TimeSpan once)
+    {
+        using var db = YeniBaglam();
+        var tarih = DateTime.UtcNow - once;
+        for (var i = 0; i < adet; i++)
+        {
+            db.EpostaTokenlari.Add(new EpostaToken
+            {
+                CafeId = cafeId,
+                Amac = amac,
+                TokenHash = Ozet(Guid.NewGuid().ToString()),
+                OlusturulmaTarihi = tarih,
+                SonKullanmaTarihi = tarih + HesapTokenServisi.GecerlilikSuresi(amac),
+                KullanilmaTarihi = tarih
+            });
+        }
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Bir_dakika_dolmadan_ikinci_baglanti_gonderilmez()
+    {
+        var ilk = await UretAsync();
+
+        var ikinci = await UretAsync();
+
+        Assert.Null(ikinci);
+        // Reddedilen istek ilk bağlantıyı da bozmamalı.
+        Assert.Equal(KafeId, (await GecerliKafeAsync(ilk))?.Id);
+    }
+
+    [Fact]
+    public async Task Bekleme_hesaba_ve_amaca_gore_ayri_tutulur()
+    {
+        await UretAsync(KafeId, EpostaTokenAmaci.EpostaDogrulama);
+
+        Assert.NotNull(await UretAsync(KafeId, EpostaTokenAmaci.SifreSifirlama));
+        Assert.NotNull(await UretAsync(DigerKafeId, EpostaTokenAmaci.EpostaDogrulama));
+    }
+
+    [Fact]
+    public async Task Hesaba_gunde_en_fazla_bes_baglanti_gonderilir()
+    {
+        await GecmisKayitEkleAsync(5, KafeId, EpostaTokenAmaci.SifreSifirlama, TimeSpan.FromHours(3));
+
+        Assert.Null(await UretAsync(amac: EpostaTokenAmaci.SifreSifirlama));
+        // Dünden kalan kayıtlar sayılmaz; 24 saat geçince hak yenilenir.
+        await GecmiseTasiAsync(TimeSpan.FromHours(22));
+        Assert.NotNull(await UretAsync(amac: EpostaTokenAmaci.SifreSifirlama));
+    }
+
+    [Fact]
+    public async Task Sistem_gunluk_sinira_ulasinca_kimseye_baglanti_gonderilmez()
+    {
+        // Resend'in ücretsiz planı günde 100 e-posta; uygulama 90'da duruyor.
+        await GecmisKayitEkleAsync(90, DigerKafeId, EpostaTokenAmaci.EpostaDogrulama, TimeSpan.FromHours(2));
+
+        Assert.Null(await UretAsync(KafeId));
+    }
+
+    [Fact]
+    public async Task Bir_haftadan_eski_kayitlar_temizlenir()
+    {
+        await GecmisKayitEkleAsync(3, KafeId, EpostaTokenAmaci.EpostaDogrulama, TimeSpan.FromDays(8));
+        await GecmisKayitEkleAsync(1, KafeId, EpostaTokenAmaci.EpostaDogrulama, TimeSpan.FromDays(3));
+
+        await UretAsync();
+
+        using var db = YeniBaglam();
+        Assert.Equal(2, await db.EpostaTokenlari.CountAsync());
+        Assert.DoesNotContain(await db.EpostaTokenlari.ToListAsync(), t => t.OlusturulmaTarihi < DateTime.UtcNow.AddDays(-7));
+    }
 }
