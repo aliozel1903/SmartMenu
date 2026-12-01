@@ -111,11 +111,18 @@ namespace SmartMenu.Controllers
         [ValidateAntiForgeryToken]
         // Kaba kuvvet şifre denemesi ve toplu sahte hesap açmayı yavaşlatır.
         [EnableRateLimiting("giris")]
-        public async Task<IActionResult> Register(string cafeName, string email, string password)
+        public async Task<IActionResult> Register(string cafeName, string email, string password, bool kosullariKabul)
         {
             if (string.IsNullOrWhiteSpace(cafeName) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 ViewBag.Hata = "Lütfen tüm alanları doldurunuz.";
+                return View();
+            }
+
+            // Formdaki kutu "required", ama istek elle de gönderilebildiği için sunucu da kontrol eder.
+            if (!kosullariKabul)
+            {
+                ViewBag.Hata = "Hesap açmak için Kullanım Koşulları'nı kabul etmelisiniz.";
                 return View();
             }
 
