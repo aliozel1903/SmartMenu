@@ -155,7 +155,18 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = istek =>
+    {
+        // Yazı tipleri neredeyse hiç değişmez ve simge dosyası 1 MB'tan büyük; tarayıcı 30 gün boyunca
+        // tekrar sormadan kendi önbelleğinden kullansın. Dosya adları sürüm taşımadığı için "immutable" değil.
+        if (istek.Context.Request.Path.StartsWithSegments("/fonts"))
+        {
+            istek.Context.Response.Headers.CacheControl = "public, max-age=2592000";
+        }
+    }
+});
 
 app.UseRouting();
 
