@@ -350,9 +350,21 @@
                 <a href="#ozellikler" class="hover:text-blue-600 transition-colors">Özellikler</a>
                 <a href="#guvenlik" class="hover:text-blue-600 transition-colors">Güvenlik</a>
                 <a href="https://stats.uptimerobot.com/XtktkRWghn" target="_blank" rel="noopener" class="hover:text-blue-600 transition-colors">Sistem Durumu</a>
+                @* E-posta adresi kaynakta ters yazılı durur ve "mailto:" hiç geçmez; adres sayfayı tarayıp
+                   e-posta toplayan botların aradığı biçime uymaz. Gerçek adres sadece tıklanınca tarayıcıda birleştirilir. *@
+                <button type="button" id="iletisim" data-adres="ved.lezoila@@olleh" class="font-semibold hover:text-blue-600 transition-colors">İletişim</button>
                 <a asp-controller="Account" asp-action="Login" class="hover:text-blue-600 transition-colors">Giriş Yap</a>
             </div>
         </div>
     </footer>
+
+    <script>
+        document.getElementById('iletisim').addEventListener('click', function () {
+            var adres = this.dataset.adres.split('').reverse().join('');
+            // Tıklayan, e-posta uygulaması açılmasa da adresi görüp kopyalayabilsin.
+            this.textContent = adres;
+            window.location.href = ['mail', 'to:'].join('') + adres;
+        });
+    </script>
 </body>
 </html>
