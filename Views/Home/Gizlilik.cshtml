@@ -1,0 +1,128 @@
+@{
+    Layout = "_BelgeLayout";
+    ViewData["Title"] = "Gizlilik ve Çerezler";
+    ViewData["Guncelleme"] = "2 Aralık 2026";
+}
+
+<p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[14px] text-amber-900">
+    SmartMenu bir portföy projesidir ve tanıtım amacıyla yayındadır. Lütfen gerçek işletme bilgisi girmeyin.
+</p>
+
+<p class="mt-6">
+    Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca hazırlanan aydınlatma metnidir.
+    Hangi kişisel verileri, neden ve nasıl işlediğimizi ve haklarınızı anlatır.
+</p>
+
+<h2>Veri sorumlusu</h2>
+<p>
+    Ali Özel (aliozel.dev). Sorularınız ve başvurularınız için:
+    <button type="button" class="eposta-gizli" data-adres="ved.lezoila@@olleh">e-posta adresini göster</button>
+</p>
+
+<h2>Hangi verileri işliyoruz?</h2>
+<h3>İşletme hesabı açanlar</h3>
+<ul>
+    <li>İşletme adı ve e-posta adresi.</li>
+    <li>Şifre. Düz metin olarak değil, geri çevrilemeyen bir özet (BCrypt) olarak saklanır; şifrenizi biz de göremeyiz.</li>
+    <li>Panele girdiğiniz içerik: şube adı ve adresi, menü, ürünler, fiyatlar, logo ve ürün görselleri.</li>
+    <li>Menünüz üzerinden gelen siparişler, garson ve hesap çağrıları, menünün günlük açılma sayısı.</li>
+    <li>E-posta doğrulama ve şifre sıfırlama bağlantılarının kayıtları. Bağlantının kendisi değil özeti saklanır ve kayıtlar bir hafta sonra silinir.</li>
+</ul>
+
+<h3>Menüyü açan müşteriler</h3>
+<p>
+    Menüyü kullanmak için ad, telefon ya da e-posta istemiyoruz. Siparişte yalnızca masa numarası ve seçilen ürünler kaydedilir.
+    Menü açılışları kişi bazında değil, günlük toplam sayı olarak tutulur.
+</p>
+
+<h3>Güvenlik amacıyla geçici olarak</h3>
+<p>
+    Kötüye kullanımı önlemek için (çok sayıda hatalı giriş, aşırı istek) IP adresi ve giriş denemeleri sunucu belleğinde kısa süreliğine tutulur.
+    Bu bilgiler veritabanına yazılmaz ve sunucu yeniden başladığında silinir.
+</p>
+
+<h2>Neden işliyoruz ve hukuki sebebi</h2>
+<ul>
+    <li><strong>Hesabın açılması ve hizmetin sunulması</strong> (menünün yayınlanması, siparişlerin iletilmesi, doğrulama ve şifre sıfırlama e-postaları): KVKK md. 5/2-c, sözleşmenin kurulması ve ifası için gerekli olması.</li>
+    <li><strong>Hizmetin güvenliği</strong> (hatalı giriş sınırı, sahte hesap ve aşırı istek engeli): KVKK md. 5/2-f, temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaat.</li>
+</ul>
+<p>Verileriniz pazarlama, reklam ya da profilleme için kullanılmaz ve satılmaz.</p>
+
+<h2>Nasıl topluyoruz?</h2>
+<p>Kayıt formu, yönetim paneli ve menü sayfası üzerinden, elektronik ortamda.</p>
+
+<h2>Kimlere aktarılıyor?</h2>
+<p>Hizmetin çalışması için aşağıdaki altyapı sağlayıcıları kullanılır. Bu sağlayıcıların sunucuları yurt dışındadır:</p>
+<ul>
+    <li><strong>Render</strong>: uygulamanın barındırılması.</li>
+    <li><strong>Neon</strong>: veritabanı (Almanya).</li>
+    <li><strong>Resend</strong>: doğrulama ve şifre sıfırlama e-postalarının gönderilmesi.</li>
+</ul>
+<p>
+    Sayfalar yazı tipleri ve bazı kütüphaneler için Google Fonts, cdnjs ve jsDelivr'den dosya yükler.
+    Bu servisler, tarayıcınızın yaptığı istek nedeniyle IP adresinizi görebilir.
+</p>
+<p>Kanunen zorunlu haller dışında verileriniz başka hiç kimseyle paylaşılmaz.</p>
+
+<h2>Ne kadar süre saklıyoruz?</h2>
+<p>
+    Hesap bilgileri ve panel içeriği, hesabınız açık kaldığı sürece saklanır. Hesabınızın silinmesini istediğinizde
+    hesabınız ve ona bağlı tüm veriler (şubeler, menü, görseller, siparişler) silinir.
+</p>
+
+<h2>Haklarınız</h2>
+<p>KVKK 11. madde uyarınca şu haklara sahipsiniz:</p>
+<ul>
+    <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme, işlendiyse buna ilişkin bilgi isteme,</li>
+    <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+    <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+    <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+    <li>KVKK 7. maddedeki şartlar çerçevesinde silinmesini veya yok edilmesini isteme,</li>
+    <li>Düzeltme ve silme işlemlerinin, verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+    <li>Münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etme,</li>
+    <li>Kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme.</li>
+</ul>
+<p>
+    Başvurularınızı yukarıdaki e-posta adresine, hesabınıza kayıtlı e-posta adresinden gönderebilirsiniz.
+    Başvurular en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
+</p>
+
+<h2>Çerezler ve tarayıcı depolaması</h2>
+<p>
+    SmartMenu reklam, analiz ya da takip çerezi kullanmaz. Kullanılanların hepsi sitenin çalışması için zorunludur;
+    bu nedenle ayrıca onayınız istenmez.
+</p>
+<div class="overflow-x-auto">
+    <table>
+        <thead>
+            <tr><th>Ad</th><th>Tür</th><th>Ne işe yarar?</th><th>Süre</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>.AspNetCore.AdminCookies</code></td>
+                <td>Çerez</td>
+                <td>Yönetim paneline girişinizi hatırlar.</td>
+                <td>Tarayıcı kapanana kadar (en fazla 1 gün); "Beni hatırla" seçilirse 30 gün</td>
+            </tr>
+            <tr>
+                <td><code>.AspNetCore.Antiforgery.*</code></td>
+                <td>Çerez</td>
+                <td>Formların başka bir siteden sizin adınıza gönderilmesini engeller.</td>
+                <td>Tarayıcı kapanana kadar</td>
+            </tr>
+            <tr>
+                <td><code>smartmenu-cart-*</code></td>
+                <td>Tarayıcı depolaması</td>
+                <td>Menüde sepetinize eklediğiniz ürünleri tutar.</td>
+                <td>Sipariş verilince silinir</td>
+            </tr>
+            <tr>
+                <td><code>smartmenu-son-siparis-*</code>, <code>sonCagriZamani</code></td>
+                <td>Tarayıcı depolaması</td>
+                <td>Aynı masadan arka arkaya sipariş ve çağrı gönderilmesini sınırlamak için son gönderim zamanını tutar.</td>
+                <td>Tarayıcınızdan silinene kadar</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p class="mt-4">Tarayıcı depolamasındaki bilgiler sadece sizin cihazınızda durur, sunucuya gönderilmez.</p>

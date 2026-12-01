@@ -38,6 +38,9 @@ public class HomeController : Controller
         return View();
     }
 
+    // KVKK aydınlatma metni ve çerez bilgilendirmesi.
+    public IActionResult Gizlilik() => View();
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
