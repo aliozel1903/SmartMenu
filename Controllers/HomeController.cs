@@ -41,6 +41,9 @@ public class HomeController : Controller
     // KVKK aydınlatma metni ve çerez bilgilendirmesi.
     public IActionResult Gizlilik() => View();
 
+    // Kayıt olurken kabul edilen kullanım koşulları.
+    public IActionResult Kosullar() => View();
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
