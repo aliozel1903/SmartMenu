@@ -107,7 +107,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     // Proxy'nin IP adresi önceden bilinmediği için listeyi temizliyoruz. ForwardLimit varsayılan olarak 1'dir:
     // yalnızca proxy'nin eklediği en son IP'ye güvenilir, istemcinin sahte başlık göndermesi işe yaramaz.
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 
