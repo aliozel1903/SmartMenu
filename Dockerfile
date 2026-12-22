@@ -1,5 +1,5 @@
 # 1. aşama: uygulamayı derle
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS derleme
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS derleme
 WORKDIR /src
 
 # Önce sadece proje dosyasını kopyalayıp paketleri indiriyoruz; kod değişse bile
@@ -11,7 +11,7 @@ COPY . ./
 RUN dotnet publish SmartMenu.csproj -c Release -o /app --no-restore
 
 # 2. aşama: sadece çalışma zamanını içeren küçük imaj
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=derleme /app ./
 
